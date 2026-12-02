@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -9,7 +9,7 @@ class Term(BaseModel):
     model_config = {"extra": "forbid"}
     cols: int = 100
     rows: int = 30
-    type: Optional[str] = "xterm-256color"
+    type: str | None = "xterm-256color"
 
 
 class Typing(BaseModel):
@@ -26,29 +26,29 @@ class Pauses(BaseModel):
 
 class Meta(BaseModel):
     model_config = {"extra": "forbid"}
-    title: Optional[str] = None
+    title: str | None = None
     term: Term = Field(default_factory=Term)
     typing: Typing = Field(default_factory=Typing)
     prompt: str = "{user}@{host} {cwd} $ "
     pauses: Pauses = Field(default_factory=Pauses)
-    idle_time_limit: Optional[float] = None
+    idle_time_limit: float | None = None
     seed: int = 0
     auto_markers: bool = True
 
 
 class Step(BaseModel):
     model_config = {"extra": "forbid"}
-    type: Optional[str] = None
-    output: Optional[str] = None
+    type: str | None = None
+    output: str | None = None
     stream: Literal["instant", "lines", "chars"] = "instant"
     delay: float = 0.0
-    pause: Optional[float] = None
-    banner: Optional[str] = None
-    clear: Optional[Literal[True]] = None
-    marker: Optional[str] = None
+    pause: float | None = None
+    banner: str | None = None
+    clear: Literal[True] | None = None
+    marker: str | None = None
 
     @model_validator(mode="after")
-    def _exactly_one_action(self) -> "Step":
+    def _exactly_one_action(self) -> Step:
         actions = [
             self.type is not None,
             self.output is not None,
@@ -71,7 +71,7 @@ class Scene(BaseModel):
     model_config = {"extra": "forbid"}
     name: str
     vars: dict[str, str] = Field(default_factory=dict)
-    prompt: Optional[str] = None
+    prompt: str | None = None
     steps: list[Step]
 
 

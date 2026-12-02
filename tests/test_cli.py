@@ -39,7 +39,7 @@ def test_render_writes_valid_v3_file(tmp_path):
     assert json.loads(lines[0])["version"] == 3
     # every event line is [interval, code, data]
     for line in lines[1:]:
-        interval, code, data = json.loads(line)
+        interval, code, _data = json.loads(line)
         assert isinstance(interval, (int, float)) and interval >= 0
         assert code in {"o", "m"}
     # first event interval is 0.0

@@ -39,7 +39,7 @@ def cmd_play(args: argparse.Namespace) -> int:
         handle.write(write(cast))
         path = handle.name
     try:
-        return subprocess.run(["asciinema", "play", path]).returncode
+        return subprocess.run(["asciinema", "play", path], check=False).returncode
     finally:
         Path(path).unlink(missing_ok=True)
 
@@ -63,7 +63,7 @@ def cmd_gif(args: argparse.Namespace) -> int:
         path = handle.name
     try:
         rc = subprocess.run(
-            _agg_command(path, args.output, args.speed, args.theme)
+            _agg_command(path, args.output, args.speed, args.theme), check=False
         ).returncode
     finally:
         Path(path).unlink(missing_ok=True)

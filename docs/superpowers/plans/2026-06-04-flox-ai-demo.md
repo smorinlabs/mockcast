@@ -154,9 +154,7 @@ def test_stream_only_valid_with_output():
 
 def test_unknown_field_rejected():
     with pytest.raises(ValidationError):
-        Demo.model_validate(
-            {"scenes": [{"name": "s", "steps": [{"typo": "oops"}]}]}
-        )
+        Demo.model_validate({"scenes": [{"name": "s", "steps": [{"typo": "oops"}]}]})
 ```
 
 - [ ] **Step 2: Run tests to verify they fail**
@@ -378,8 +376,10 @@ def _demo(**meta):
 
 def test_header_built_from_meta():
     demo = Demo.model_validate(
-        {**_demo(title="t", idle_time_limit=2.0),
-         "scenes": [{"name": "s", "steps": []}]}
+        {
+            **_demo(title="t", idle_time_limit=2.0),
+            "scenes": [{"name": "s", "steps": []}],
+        }
     )
     cast = render(demo)
     assert cast.header["version"] == 3
@@ -391,16 +391,15 @@ def test_header_built_from_meta():
 
 def test_typing_emits_prompt_then_chars_then_enter():
     demo = Demo.model_validate(
-        {**_demo(),
-         "scenes": [{"name": "s", "steps": [{"type": "hi"}]}]}
+        {**_demo(), "scenes": [{"name": "s", "steps": [{"type": "hi"}]}]}
     )
     cast = render(demo)
     events = [(e.interval, e.code, e.data) for e in cast.events]
     assert events == [
-        (0.0, "o", "$ "),     # prompt, first event interval is 0.0
-        (0.1, "o", "h"),      # 1/cps = 0.1
+        (0.0, "o", "$ "),  # prompt, first event interval is 0.0
+        (0.1, "o", "h"),  # 1/cps = 0.1
         (0.1, "o", "i"),
-        (0.1, "o", "\r\n"),   # Enter
+        (0.1, "o", "\r\n"),  # Enter
     ]
 ```
 
@@ -516,8 +515,7 @@ Append to `tests/test_engine.py`:
 ```python
 def test_output_instant_one_event_with_crlf():
     demo = Demo.model_validate(
-        {**_demo(),
-         "scenes": [{"name": "s", "steps": [{"output": "a\nb"}]}]}
+        {**_demo(), "scenes": [{"name": "s", "steps": [{"output": "a\nb"}]}]}
     )
     cast = render(demo)
     events = [(e.interval, e.code, e.data) for e in cast.events]
@@ -526,9 +524,10 @@ def test_output_instant_one_event_with_crlf():
 
 def test_output_lines_streams_each_line():
     demo = Demo.model_validate(
-        {**_demo(),
-         "scenes": [{"name": "s",
-                     "steps": [{"output": "a\nb", "stream": "lines"}]}]}
+        {
+            **_demo(),
+            "scenes": [{"name": "s", "steps": [{"output": "a\nb", "stream": "lines"}]}],
+        }
     )
     cast = render(demo)
     events = [(e.interval, e.code, e.data) for e in cast.events]
@@ -540,10 +539,12 @@ def test_output_lines_streams_each_line():
 
 def test_pause_and_delay_add_to_next_interval():
     demo = Demo.model_validate(
-        {**_demo(),
-         "scenes": [{"name": "s",
-                     "steps": [{"pause": 1.0},
-                               {"output": "x", "delay": 0.5}]}]}
+        {
+            **_demo(),
+            "scenes": [
+                {"name": "s", "steps": [{"pause": 1.0}, {"output": "x", "delay": 0.5}]}
+            ],
+        }
     )
     cast = render(demo)
     # single event; pause(1.0)+delay(0.5) but first event interval is 0.0
@@ -552,9 +553,12 @@ def test_pause_and_delay_add_to_next_interval():
 
 def test_banner_and_clear():
     demo = Demo.model_validate(
-        {**_demo(),
-         "scenes": [{"name": "s",
-                     "steps": [{"clear": True}, {"banner": "--- cut ---"}]}]}
+        {
+            **_demo(),
+            "scenes": [
+                {"name": "s", "steps": [{"clear": True}, {"banner": "--- cut ---"}]}
+            ],
+        }
     )
     cast = render(demo)
     events = [(e.code, e.data) for e in cast.events]
@@ -623,8 +627,7 @@ Append to `tests/test_engine.py`:
 ```python
 def test_explicit_marker_emits_m_event():
     demo = Demo.model_validate(
-        {**_demo(),
-         "scenes": [{"name": "s", "steps": [{"marker": "chapter one"}]}]}
+        {**_demo(), "scenes": [{"name": "s", "steps": [{"marker": "chapter one"}]}]}
     )
     cast = render(demo)
     assert [(e.code, e.data) for e in cast.events] == [("m", "chapter one")]
@@ -634,8 +637,7 @@ def test_auto_markers_emit_scene_name_at_start():
     base = _demo()
     base["meta"]["auto_markers"] = True
     demo = Demo.model_validate(
-        {**base,
-         "scenes": [{"name": "onboard", "steps": [{"output": "hi"}]}]}
+        {**base, "scenes": [{"name": "onboard", "steps": [{"output": "hi"}]}]}
     )
     cast = render(demo)
     assert [(e.code, e.data) for e in cast.events] == [
@@ -647,13 +649,18 @@ def test_auto_markers_emit_scene_name_at_start():
 def test_scene_vars_swap_prompt_identity():
     base = _demo(prompt="{user}@{host} $ ")
     demo = Demo.model_validate(
-        {**base,
-         "vars": {"user": "maya", "host": "laptop"},
-         "scenes": [
-             {"name": "a", "steps": [{"type": "x"}]},
-             {"name": "b", "vars": {"user": "sam", "host": "ws"},
-              "steps": [{"type": "y"}]},
-         ]}
+        {
+            **base,
+            "vars": {"user": "maya", "host": "laptop"},
+            "scenes": [
+                {"name": "a", "steps": [{"type": "x"}]},
+                {
+                    "name": "b",
+                    "vars": {"user": "sam", "host": "ws"},
+                    "steps": [{"type": "y"}],
+                },
+            ],
+        }
     )
     cast = render(demo)
     prompts = [e.data for e in cast.events if e.code == "o" and "@" in e.data]
@@ -811,9 +818,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 def cmd_play(args: argparse.Namespace) -> int:
     cast = render(_load(args.demo))
-    with tempfile.NamedTemporaryFile(
-        "w", suffix=".cast", delete=False
-    ) as handle:
+    with tempfile.NamedTemporaryFile("w", suffix=".cast", delete=False) as handle:
         handle.write(write(cast))
         path = handle.name
     return subprocess.run(["asciinema", "play", path]).returncode

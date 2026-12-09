@@ -14,6 +14,7 @@ multi-ecosystem-groups:
     schedule:
       interval: "weekly"
       day: "monday"
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "chore"
       prefix-development: "chore"

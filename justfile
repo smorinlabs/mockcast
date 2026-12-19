@@ -32,9 +32,9 @@ verify-commits:
         exit 0
     fi
     if command -v bunx >/dev/null 2>&1; then
-        bunx commitlint --from origin/main --to HEAD --config commitlint.config.mjs
+        bunx @commitlint/cli@21.0.2 --from origin/main --to HEAD --config commitlint.config.mjs
     elif command -v npx >/dev/null 2>&1; then
-        npx --yes commitlint --from origin/main --to HEAD --config commitlint.config.mjs
+        npx --yes @commitlint/cli@21.0.2 --from origin/main --to HEAD --config commitlint.config.mjs
     else
         echo "Missing prerequisite 'bunx' or 'npx' (for commitlint). Install bun via: brew install oven-sh/bun/bun" >&2
         exit 1
@@ -46,6 +46,7 @@ verify-commits:
 ci-local *args:
     #!/usr/bin/env bash
     set -euo pipefail
+    export UV_LOCKED=1
     dry_run=0
     for arg in "$@"; do
         case "$arg" in

@@ -5,16 +5,16 @@ format:
     uv run ruff format .
 
 format-check:
-    uv run ruff format --check .
+    uv run --locked ruff format --check .
 
 lint:
-    uv run ruff check .
+    uv run --locked ruff check .
 
 typecheck:
-    uv run ty check
+    uv run --locked ty check
 
 test:
-    uv run pytest -q
+    uv run --locked pytest -q
 
 all: format-check lint typecheck test
 
@@ -26,7 +26,10 @@ verify-commits:
         echo "[verify-commits] SKIP: origin/main ref not present"
         exit 0
     fi
-    ahead=$(git rev-list --count "origin/main..HEAD" 2>/dev/null || echo 0)
+    if ! ahead=$(git rev-list --count "origin/main..HEAD" 2>&1); then
+        echo "[verify-commits] FAIL: cannot count commits ahead of origin/main: ${ahead}" >&2
+        exit 1
+    fi
     if [ "$ahead" -eq 0 ]; then
         echo "[verify-commits] SKIP: no commits ahead of origin/main"
         exit 0
